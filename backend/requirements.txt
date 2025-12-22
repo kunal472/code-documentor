@@ -1,0 +1,24 @@
+# FastAPI Framework
+fastapi
+uvicorn[standard]
+pydantic
+pydantic-settings
+
+# Async Support
+aiofiles
+
+# GitHub Integration
+GitPython
+
+# AI Integration
+google-generativeai
+
+# Streaming
+sse-starlette
+
+# Python Standard Library Enhancements
+python-dotenv
+python-multipart
+
+# Logging and Monitoring
+structlog
