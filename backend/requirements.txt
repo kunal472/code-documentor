@@ -11,7 +11,7 @@ aiofiles
 GitPython
 
 # AI Integration
-google-generativeai
+google-genai
 
 # Streaming
 sse-starlette

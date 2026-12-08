@@ -27,6 +27,9 @@ class Settings(BaseSettings):
 
     # API Keys
     GEMINI_API_KEY: str
+    GEMINI_FLASH: str
+    GEMINI_PRO: str
+
 
     # Rate Limiting - Global
     MAX_CONCURRENT_LLM_CALLS: int = 5

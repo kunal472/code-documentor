@@ -5,7 +5,7 @@ Handles all interactions with Google Gemini API with rate limiting.
 import asyncio
 import logging
 from typing import AsyncGenerator, Optional
-import google.generativeai as genai
+from google import genai
 
 from app.config.settings import get_settings
 from app.middleware.rate_limiter import GeminiModel, get_rate_limiter
@@ -20,12 +20,12 @@ class GeminiService:
     def __init__(self):
         self.settings = get_settings()
 
-        # Configure Gemini API
-        genai.configure(api_key=self.settings.GEMINI_API_KEY)
+        # Initialize Gemini Client
+        self.client = genai.Client(api_key=self.settings.GEMINI_API_KEY)
 
-        # Initialize models
-        self.pro_model = genai.GenerativeModel('gemini-2.0-flash-exp')
-        self.flash_model = genai.GenerativeModel('gemini-2.0-flash-exp')
+        # Store model names
+        self.pro_model = self.settings.GEMINI_PRO
+        self.flash_model = self.settings.GEMINI_FLASH
 
         logger.info("Gemini service initialized")
 
@@ -190,27 +190,34 @@ class GeminiService:
         finally:
             rate_limiter.release()
 
-    async def _generate_content(self, model, prompt: str):
+    async def _generate_content(self, model: str, prompt: str):
         """Generate content asynchronously."""
         loop = asyncio.get_event_loop()
         return await loop.run_in_executor(
             None,
-            lambda: model.generate_content(prompt)
+            lambda: self.client.models.generate_content(
+                model=model,
+                contents=prompt
+            )
         )
 
-    async def _generate_content_stream(self, model, prompt: str) -> AsyncGenerator[str, None]:
+    async def _generate_content_stream(self, model: str, prompt: str) -> AsyncGenerator[str, None]:
         """Stream generated content asynchronously."""
         loop = asyncio.get_event_loop()
 
         # Generate in executor and yield chunks
         response = await loop.run_in_executor(
             None,
-            lambda: model.generate_content(prompt, stream=True)
+            lambda: self.client.models.generate_content_stream(
+                model=model,
+                contents=prompt
+            )
         )
 
         for chunk in response:
             if chunk.text:
                 yield chunk.text
+
 
     def _build_documentation_prompt(self, code: str, file_path: str, language: str) -> str:
         """Build prompt for documentation generation."""
